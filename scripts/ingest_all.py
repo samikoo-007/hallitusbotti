@@ -34,11 +34,18 @@ FINLEX_XML_CACHE = PROJECT_ROOT / "data" / "sources_finlex" / "aoyl_fin.xml"
 FINLEX_HASH_FILE = PROJECT_ROOT / "data" / "sources_finlex" / "aoyl_fin.sha256"
 
 
-def collect_pdf_chunks(config: dict, schema: dict) -> list[dict]:
+AUTO_BACKUP_PREFIX = "vector_store_auto"
+AUTO_BACKUP_KEEP = 5
+
+
+def collect_pdf_chunks(config: dict, schema: dict, *, allow_empty: bool = False) -> list[dict]:
     sources_dir = Path(config["sources_dir"])
     processed_dir = Path(config["processed_dir"])
-    pdf_files = sorted(sources_dir.glob("*.pdf"))
+    pdf_files = sorted(p for p in sources_dir.glob("*") if p.is_file() and p.suffix.lower() == ".pdf")
     if not pdf_files:
+        if allow_empty:
+            logging.info("No PDF files in %s", sources_dir)
+            return []
         raise FileNotFoundError(f"No PDF files found in {sources_dir}")
 
     all_chunks: list[dict] = []
@@ -78,18 +85,39 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Rebuild only Finlex law chunks; keep existing guide chunks and their embeddings (no PDFs needed).",
     )
+    parser.add_argument(
+        "--auto",
+        action="store_true",
+        help=(
+            "Automatic run after data/sources/ changed: re-index PDFs, keep existing law chunks "
+            "(fetch Finlex only if none exist), allow an empty PDF folder, keep "
+            f"{AUTO_BACKUP_KEEP} newest automatic backups."
+        ),
+    )
     return parser.parse_args()
 
 
-def load_existing_guides(vector_store_dir: Path) -> tuple[list[dict], np.ndarray]:
+def load_existing_chunks(vector_store_dir: Path, *, law: bool) -> tuple[list[dict], np.ndarray]:
+    """Lue olemassa olevasta indeksistä joko lakipalat (law=True) tai oppaiden palat."""
+    if not (vector_store_dir / "chunks.json").is_file() or not (vector_store_dir / "embeddings.npy").is_file():
+        return [], np.empty((0, 0), dtype=np.float32)
     chunks = json.loads((vector_store_dir / "chunks.json").read_text(encoding="utf-8"))
     embeddings = np.load(vector_store_dir / "embeddings.npy")
-    keep = [i for i, c in enumerate(chunks) if c.get("source_type", "guide") != "law"]
+    keep = [i for i, c in enumerate(chunks) if (c.get("source_type", "guide") == "law") == law]
     return [chunks[i] for i in keep], embeddings[keep]
 
 
+def load_existing_guides(vector_store_dir: Path) -> tuple[list[dict], np.ndarray]:
+    return load_existing_chunks(vector_store_dir, law=False)
+
+
 def run_ingest_all(
-    *, skip_smoke_test: bool = False, skip_backup: bool = False, pdf_only: bool = False, law_only: bool = False
+    *,
+    skip_smoke_test: bool = False,
+    skip_backup: bool = False,
+    pdf_only: bool = False,
+    law_only: bool = False,
+    auto: bool = False,
 ) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     config = load_config()
@@ -98,15 +126,27 @@ def run_ingest_all(
     archive_dir = Path(config["archive_dir"])
 
     if not skip_backup:
-        backup_vector_store(vector_store_dir, archive_dir)
+        if auto:
+            backup_vector_store(vector_store_dir, archive_dir, prefix=AUTO_BACKUP_PREFIX, keep=AUTO_BACKUP_KEEP)
+        else:
+            backup_vector_store(vector_store_dir, archive_dir)
 
     reused_embeddings = None
-    if law_only:
+    if auto:
+        # Lakipalat ensin (uudelleenkäytetään), sitten PDF:t uudelleen indeksoituna.
+        all_chunks, reused_embeddings = load_existing_chunks(vector_store_dir, law=True)
+        if all_chunks:
+            logging.info("Reusing %s law chunks from existing vector store", len(all_chunks))
+        else:
+            reused_embeddings = None
+            all_chunks = collect_finlex_chunks(schema)
+        all_chunks.extend(collect_pdf_chunks(config, schema, allow_empty=True))
+    elif law_only:
         all_chunks, reused_embeddings = load_existing_guides(vector_store_dir)
         logging.info("Reusing %s guide chunks from existing vector store", len(all_chunks))
     else:
         all_chunks = collect_pdf_chunks(config, schema)
-    if not pdf_only:
+    if not pdf_only and not auto:
         all_chunks.extend(collect_finlex_chunks(schema))
 
     if not all_chunks:
@@ -116,14 +156,17 @@ def run_ingest_all(
     start = len(reused_embeddings) if reused_embeddings is not None else 0
     texts = [chunk["text_content"] for chunk in all_chunks[start:]]
     with httpx.Client() as client:
-        embeddings = embed_texts(
-            client,
-            str(config["ollama_base_url"]),
-            str(config["embedding_model"]),
-            texts,
-        )
-        if reused_embeddings is not None:
-            embeddings = np.vstack([reused_embeddings.astype(np.float32), embeddings])
+        if texts:
+            embeddings = embed_texts(
+                client,
+                str(config["ollama_base_url"]),
+                str(config["embedding_model"]),
+                texts,
+            )
+            if reused_embeddings is not None:
+                embeddings = np.vstack([reused_embeddings.astype(np.float32), embeddings])
+        else:
+            embeddings = reused_embeddings.astype(np.float32)
         save_vector_store(
             vector_store_dir,
             chunks=all_chunks,
@@ -147,6 +190,7 @@ def main() -> int:
         skip_backup=args.skip_backup,
         pdf_only=args.pdf_only,
         law_only=args.law_only,
+        auto=args.auto,
     )
 
 

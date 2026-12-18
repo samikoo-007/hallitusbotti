@@ -115,16 +115,24 @@ def save_processed_file(processed_dir: Path, source_file: str, chunks: list[dict
     return output_path
 
 
-def backup_vector_store(vector_store_dir: Path, archive_dir: Path) -> Path | None:
+def backup_vector_store(
+    vector_store_dir: Path, archive_dir: Path, *, prefix: str = "vector_store", keep: int | None = None
+) -> Path | None:
+    """Kopioi indeksin arkistoon. keep: säilytä vain näin monta uusinta tällä etuliitteellä tehtyä."""
     if not vector_store_dir.is_dir():
         return None
     required = ("embeddings.npy", "chunks.json", "manifest.json")
     if not all((vector_store_dir / name).is_file() for name in required):
         return None
     stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-    target = archive_dir / f"vector_store_{stamp}"
+    target = archive_dir / f"{prefix}_{stamp}"
     shutil.copytree(vector_store_dir, target)
     logging.info("Backed up vector store to %s", target)
+    if keep is not None:
+        old = sorted(p for p in archive_dir.glob(f"{prefix}_*") if p.is_dir())[:-keep]
+        for path in old:
+            shutil.rmtree(path)
+            logging.info("Removed old backup %s", path)
     return target
 
 

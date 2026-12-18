@@ -85,7 +85,12 @@ class SourceRegistry:
         return self._guide_entries.get(source_file, {}), "guide"
 
     def is_internal(self, source_file: str) -> bool:
-        """Sisäinen lähde (linkable: false). Näitä ei lähetetä pilvimallille."""
+        """Sisäinen lähde: linkable: false tai kokonaan lähdeluettelon ulkopuolella (omat aineistot).
+
+        Näitä ei lähetetä pilvimallille. Julkiseksi lähde merkitään lisäämällä se luetteloon.
+        """
+        if source_file not in self._guide_entries and source_file not in self._law_entries:
+            return True
         entry, _ = self._entry_for(source_file)
         return not self._is_linkable(entry)
 

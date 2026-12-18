@@ -1,0 +1,12 @@
+# Pohja: scripts/install_hallitusbotti_service.sh täyttää projektin polun asennuksessa.
+# Valvoo data/sources/-kansiota: kun sinne lisätään, siellä muutetaan tai sieltä poistetaan
+# tiedosto, käynnistetään hallitusbotti-ingest.service.
+[Unit]
+Description=Hallitusbotti: valvo data/sources/-kansiota
+
+[Path]
+PathChanged=@ROOT@/data/sources
+Unit=hallitusbotti-ingest.service
+
+[Install]
+WantedBy=multi-user.target

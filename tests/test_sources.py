@@ -129,6 +129,26 @@ class SourceRegistryTests(unittest.TestCase):
             ]
             self.assertEqual(registry.to_event_items(chunks), [])
 
+    def test_unregistered_pdf_is_internal_and_registered_public_is_not(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            registry_path = Path(tmp) / "sources_registry.json"
+            registry_path.write_text(
+                json.dumps(
+                    {
+                        "julkinen.pdf": {"title": "Julkinen opas", "url": "https://example.org/julkinen.pdf"},
+                        "sisainen.pdf": {"title": "Sisäinen", "linkable": False},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            law_path = Path(tmp) / "law.json"
+            law_path.write_text(json.dumps({"finlex_aoyl_ajantasa": {"title": "Laki"}}), encoding="utf-8")
+            registry = SourceRegistry(guide_path=registry_path, law_path=law_path)
+            self.assertTrue(registry.is_internal("oma_muistio.pdf"))
+            self.assertTrue(registry.is_internal("sisainen.pdf"))
+            self.assertFalse(registry.is_internal("julkinen.pdf"))
+            self.assertFalse(registry.is_internal("finlex_aoyl_ajantasa"))
+
 
 if __name__ == "__main__":
     unittest.main()
