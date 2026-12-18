@@ -20,7 +20,7 @@ Tekniikka: Python, FastAPI, Ollama (embedding + kielimalli), NumPy-vektorihaku, 
 - Python 3.11 tai uudempi.
 - [Ollama](https://ollama.com) ja kaksi mallia:
   - upotusmalli `embeddinggemma`
-  - kielimalli, joka osaa suomea (katso [Kielimalli](#kielimalli))
+  - kielimalli, joka osaa suomea, esimerkiksi `gemma4:e4b` (katso [Kielimalli](#kielimalli))
 
 ## Pika-aloitus
 
@@ -31,13 +31,14 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
 ollama pull embeddinggemma
-ollama pull <kielimalli>
+ollama pull gemma4:e4b
 
 cp .env.example .env
 ```
 
-Avaa `.env` ja **muuta** rivi `OLLAMA_MODEL=` käyttämäsi kielimallin nimeksi. Älä lisää uutta riviä
-tiedoston loppuun: jos sama asetus on tiedostossa kahdesti, ensimmäinen rivi on voimassa.
+Avaa `.env` ja **muuta** rivi `OLLAMA_MODEL=` muotoon `OLLAMA_MODEL=gemma4:e4b` (tai käyttämäsi
+kielimallin nimeksi). Älä lisää uutta riviä tiedoston loppuun: jos sama asetus on tiedostossa
+kahdesti, ensimmäinen rivi on voimassa.
 
 Hae laki ja rakenna hakuindeksi. Tämä toimii ilman yhtään PDF:ää ja kestää koneesta riippuen
 muutamasta kymmenestä sekunnista muutamaan minuuttiin:
@@ -56,6 +57,9 @@ Käynnistä botti ja avaa <http://127.0.0.1:8808>:
 
 Kielimalli valitaan `.env`-tiedoston asetuksella `OLLAMA_MODEL`. Sen pitää ymmärtää ja kirjoittaa
 suomea. Isompi malli vastaa yleensä paremmin mutta hitaammin.
+
+Suositus aloitukseen on `gemma4:e4b` Ollaman mallikirjastosta: koko pika-aloitus on testattu sillä.
+Se on pieni malli, joten vastausten tarkkuus vaihtelee. Tarkista vastaus aina lähteestä.
 
 Botti kytkee mallin päättelyn (thinking) oletuksena pois (`OLLAMA_THINK=0`), koska päättelevä malli
 voi muuten käyttää koko vastauskiintiön päättelyyn.
@@ -131,7 +135,10 @@ bash scripts/check_public_release.sh
 
 ## Lisenssi
 
-Lisenssi lisätään ennen julkaisua.
+MIT, katso [LICENSE](LICENSE). Koodia saa käyttää, muokata ja jakaa vapaasti, kunhan
+tekijänoikeusilmoitus säilyy.
+
+Botti antaa yleistä tietoa lähteiden pohjalta eikä korvaa juridista neuvontaa.
 
 Fontit (Archivo, Source Serif 4) on lisensoitu SIL Open Font License 1.1 -lisenssillä, katso
 `src/static/perustyyli/fontit/`.
