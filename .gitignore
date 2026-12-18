@@ -1,0 +1,29 @@
+# Salaisuudet
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Ajonaikaiset
+logs/
+
+# Lähdeaineisto ja siitä johdettu data (ei julkiseen repoon)
+data/sources/
+data/sources_excluded/
+data/sources_finlex/
+data/processed/
+data/vector_store/
+data/archive/
+data/benchmarks/
+data/sources_registry.json
+data/metrics/
+data/feedback/
+
+# Editorit / käyttöjärjestelmä
+.DS_Store
+.vscode/
+.idea/

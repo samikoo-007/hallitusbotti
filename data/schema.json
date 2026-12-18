@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HallitusbottiChunkSchema",
+  "description": "Skeema Hallitusbotin esikäsitellylle chunkille (PDF-opas tai Finlex-laki).",
+  "type": "object",
+  "properties": {
+    "chunk_id": {
+      "type": "string"
+    },
+    "source_file": {
+      "type": "string"
+    },
+    "source_type": {
+      "type": "string",
+      "enum": ["guide", "law"],
+      "default": "guide"
+    },
+    "chapter": {
+      "type": "string"
+    },
+    "section": {
+      "type": "string",
+      "description": "Pykälä (laki), esim. 6 §"
+    },
+    "page_number": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "PDF-sivu (>=1) tai 0 laissa"
+    },
+    "finlex_document_id": {
+      "type": "string"
+    },
+    "finlex_section_url": {
+      "type": "string"
+    },
+    "ingested_at": {
+      "type": "string"
+    },
+    "text_content": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["chunk_id", "source_file", "chapter", "page_number", "text_content"],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_type": { "const": "guide" }
+        }
+      },
+      "then": {
+        "properties": {
+          "page_number": { "minimum": 1 }
+        }
+      }
+    }
+  ]
+}

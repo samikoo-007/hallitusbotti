@@ -1,0 +1,13 @@
+# Cloudflare Tunnel — esimerkkikonfiguraatio
+# Kopioi root-oikeuksin: /etc/cloudflared/config.yml
+# credentials-file polku tulee tunnelin luonnista (cloudflared tunnel create)
+
+tunnel: REPLACE_TUNNEL_UUID
+credentials-file: /etc/cloudflared/REPLACE_TUNNEL_UUID.json
+
+# metrics: 127.0.0.1:20241
+
+ingress:
+  - hostname: hallitusbotti.example.fi
+    service: http://127.0.0.1:8808
+  - service: http_status:404

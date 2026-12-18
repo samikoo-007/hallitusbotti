@@ -1,0 +1,7 @@
+httpx>=0.28.0
+jsonschema>=4.26.0
+numpy>=2.5.0
+pymupdf>=1.28.0
+fastapi>=0.116.0
+uvicorn[standard]>=0.35.0
+pydantic>=2.11.0

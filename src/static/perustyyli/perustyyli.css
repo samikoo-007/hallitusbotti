@@ -1,0 +1,93 @@
+/* Hallitusbotin perustyyli: värit, fontit ja käyttöliittymän peruskomponentit.
+   Fontit: Archivo ja Source Serif 4, SIL Open Font License 1.1 (fontit/Archivo-OFL.txt, fontit/SourceSerif4-OFL.txt). */
+@font-face { font-family: "Archivo";
+  src: url("fontit/Archivo-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-stretch: 62% 125%;
+  font-display: swap; }
+@font-face { font-family: "Source Serif";
+  src: url("fontit/SourceSerif4-Variable.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-stretch: 62% 125%;
+  font-display: swap; }
+@font-face { font-family: "Source Serif";
+  src: url("fontit/SourceSerif4-Italic-Variable.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
+  font-stretch: 62% 125%;
+  font-display: swap; }
+:root {
+  --paperi: #edf0ee;
+  --paperi-2: #e2e7e4;
+  --valkoinen: #ffffff;
+  --tussi: #14263a;
+  --tussi-2: #1d3550;
+  --betoni: #5f6c74;
+  --viiva: #b4c0c6;
+  --sininen-vaalea: #9cc3e4;
+  --varoitus-pohja: #fbefc8;
+  --korostus: #8cc2ec;
+  --korostus-tumma: #2b5d86;
+  --korostus-hehku: #8cc2ec66;
+  --kulma-1: 2px;
+  --kulma-puhe: 14px;
+  --viiva-tussi: 1.5px;
+  --viiva-korostus: 4px;
+  --leveys-sivu: 1200px;
+  --font-otsikko: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --font-leipa: "Source Serif", Georgia, serif;
+}
+.ps { background: var(--paperi);
+  color: var(--tussi);
+  font: 400 18px/1.65 var(--font-leipa);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased; }
+.ps *, .ps *::before, .ps *::after { box-sizing: border-box; }
+.ps :focus-visible { outline: 3px solid var(--korostus); outline-offset: 3px; border-radius: var(--kulma-1); }
+:where(.ps) a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+:where(.ps) a:hover { text-decoration-color: var(--korostus-tumma); }
+.ps-kehys { width: min(var(--leveys-sivu), 100% - 2 * clamp(20px, 4vw, 48px)); margin-inline: auto; }
+.ps-h1 { font: 760 clamp(40px, 4.4vw, 64px)/.98 var(--font-otsikko); font-stretch: 114%; letter-spacing: -.025em; margin: 0 0 28px; text-wrap: balance; }
+.ps-h2-pieni { font: 720 22px/1.2 var(--font-otsikko); font-stretch: 112%; margin: 0 0 18px; padding-bottom: 6px; border-bottom: var(--viiva-korostus) solid var(--korostus); width: fit-content; }
+.ps-johdanto { font-size: 20px; line-height: 1.6; color: var(--tussi-2); max-width: 40ch; }
+.ps-pieni { font: 400 15px/1.45 var(--font-otsikko); color: var(--betoni); }
+.ps-nappi { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 10px 20px;
+  font: 600 16px/1.2 var(--font-otsikko); font-stretch: 105%;
+  color: var(--tussi); background: transparent;
+  border: var(--viiva-tussi) solid var(--tussi); border-radius: var(--kulma-1);
+  text-decoration: none; cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s; }
+.ps-nappi:hover { background: var(--tussi); color: var(--paperi); }
+.ps-nappi--ensisijainen { background: var(--korostus); border-color: var(--korostus); }
+.ps-nappi--ensisijainen:hover { background: var(--tussi); border-color: var(--tussi); color: var(--korostus); }
+.ps-nappi--pieni { min-height: 36px; padding: 6px 14px; font-size: 15px; }
+.ps-nappi:disabled, .ps-nappi[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
+.ps-nimio { display: grid; grid-template-columns: 104px 1fr; width: min(400px, 100%); background: var(--paperi); border: var(--viiva-tussi) solid var(--tussi); font-family: var(--font-otsikko); }
+.ps-nimio > img { width: 100%; height: 100%; object-fit: cover; border-right: var(--viiva-tussi) solid var(--tussi); }
+.ps-nimio dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.ps-nimio dl > div { padding: 7px 10px; border-bottom: 1px solid var(--viiva); }
+.ps-nimio dl > div:nth-child(odd) { border-right: 1px solid var(--viiva); }
+.ps-nimio dl > div:nth-last-child(-n+2) { border-bottom: 0; }
+.ps-nimio dt { font-size: 11px; color: var(--betoni); line-height: 1.2; }
+.ps-nimio dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.ps-tekstialue { width: 100%; min-height: 46px; padding: 10px 12px;
+  font: 400 16px/1.4 var(--font-otsikko); color: var(--tussi);
+  background: var(--valkoinen); border: var(--viiva-tussi) solid var(--tussi); border-radius: var(--kulma-1); }
+.ps-tekstialue { min-height: 120px; resize: vertical; }
+.ps-tekstialue:focus { outline: 3px solid var(--korostus); outline-offset: 1px; }
+.ps-ylapalkki { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paperi) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--viiva); font-family: var(--font-otsikko); }
+.ps-ylapalkki-sisus { display: flex; align-items: center; gap: 28px; min-height: 64px; }
+.ps-logo { display: flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; text-decoration: none; font: 700 17px/1 var(--font-otsikko); font-stretch: 112%; color: var(--tussi); }
+.ps-logo svg { width: 26px; height: 26px; fill: none; stroke: var(--tussi); stroke-width: 2; stroke-linejoin: round; }
+.ps-logo .osio { font-weight: 500; font-stretch: 100%; padding-left: 10px; border-left: 4px solid var(--korostus); }
+.ps-lataus { height: 14px; background: linear-gradient(90deg, var(--paperi-2) 0 40%, var(--korostus-hehku) 50%, var(--paperi-2) 60% 100%) 0 0 / 300% 100%; animation: ps-skannaa 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ps-lataus { animation: none; } }
+@media (pointer: coarse) { .ps-nappi--pieni { min-height: 44px; padding-inline: 16px; } }
+.ps-napit { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 760px) { .ps-ylapalkki-sisus { justify-content: space-between; gap: 12px; } }
+@media (max-width: 420px) { .ps-ylapalkki .ps-nappi { display: none; } .ps-logo { font-size: 16px; } }
+@media (max-width: 420px) { .ps-nimio { grid-template-columns: 72px 1fr; } .ps-nimio dd { font-size: 13px; } }
+@keyframes ps-skannaa { to { background-position: -150% 0; } }

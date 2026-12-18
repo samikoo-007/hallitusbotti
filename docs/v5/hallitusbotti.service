@@ -1,0 +1,29 @@
+# Pohja: scripts/install_hallitusbotti_service.sh täyttää projektin polun ja palvelun käyttäjän asennuksessa.
+[Unit]
+Description=Hallitusbotti FastAPI (RAG chat)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+Group=@USER@
+WorkingDirectory=@ROOT@
+Environment=PYTHONPATH=@ROOT@
+EnvironmentFile=@ROOT@/.env
+ExecStart=@ROOT@/.venv/bin/uvicorn src.main:app --host 127.0.0.1 --port 8808
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@ROOT@/data
+ReadOnlyPaths=@ROOT@/src
+ReadOnlyPaths=@ROOT@/.venv
+
+[Install]
+WantedBy=multi-user.target

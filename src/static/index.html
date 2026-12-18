@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fi" data-theme="tekoaly">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#14263a">
+  <title>Hallitusbotti</title>
+  <link rel="preload" href="/perustyyli/fontit/Archivo-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/perustyyli/perustyyli.css?v=1">
+  <link rel="stylesheet" href="/style.css?v=4">
+</head>
+<body class="ps">
+  <a class="ohita" href="#chat-input">Siirry kysymykseen</a>
+
+  <header class="ps-ylapalkki">
+    <div class="ps-kehys ps-ylapalkki-sisus">
+      <a class="ps-logo" href="/" aria-label="Hallitusbotti, alkuun">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28V12L16 4l12 8v16"/><path d="M11 28v-9h10v9"/></svg>
+        <span>Hallitusbotti</span><span class="osio">Tekoäly</span>
+      </a>
+      <a class="ps-nappi ps-nappi--pieni" href="https://samikuivalainen.fi">samikuivalainen.fi</a>
+    </div>
+  </header>
+
+  <section class="kansi" aria-labelledby="otsikko">
+    <div class="ps-kehys kansi-sisus">
+      <div class="kansi-teksti">
+        <h1 id="otsikko" class="ps-h1">Kysy taloyhtiön hallitustyöstä</h1>
+        <p class="ps-johdanto">Botti vastaa oppaiden ja asunto-osakeyhtiölain pohjalta ja näyttää lähteet. Jos vastausta ei löydy, se sanoo sen suoraan.</p>
+      </div>
+      <figure class="ps-nimio aineisto" aria-label="Botin aineisto">
+        <dl>
+          <div><dt>Laki</dt><dd>Asunto-osakeyhtiölaki (Finlex)</dd></div>
+          <div><dt>Suositus</dt><dd>Taloyhtiön hyvä hallintotapa 2021</dd></div>
+          <div><dt>Vastaa</dt><dd>Lähteiden pohjalta, ei arvaa</dd></div>
+          <div><dt>Tallentaa</dt><dd>Ei kysymyksiä eikä vastauksia</dd></div>
+        </dl>
+      </figure>
+    </div>
+    <div class="kansi-nauha" aria-hidden="true"></div>
+  </section>
+
+  <main class="app ps-kehys">
+    <section id="esimerkit" class="esimerkit" aria-labelledby="esimerkit-otsikko">
+      <h2 id="esimerkit-otsikko" class="ps-h2-pieni">Aloita esimerkillä</h2>
+      <div class="ps-napit">
+        <button type="button" class="esimerkki" data-kysymys="Kuka päättää ikkunaremontista, hallitus vai yhtiökokous?">Kuka päättää ikkunaremontista?</button>
+        <button type="button" class="esimerkki" data-kysymys="Miten ja milloin yhtiökokous kutsutaan koolle?">Miten yhtiökokous kutsutaan koolle?</button>
+        <button type="button" class="esimerkki" data-kysymys="Mitä osakkaan pitää tehdä ennen huoneiston muutostyötä?">Mitä osakkaan muutostyö vaatii?</button>
+        <button type="button" class="esimerkki" data-kysymys="Mitkä ovat hallituksen jäsenen tärkeimmät tehtävät ja vastuut?">Mitkä ovat hallituksen tehtävät?</button>
+      </div>
+    </section>
+
+    <section class="keskustelu-alue" aria-label="Keskustelu">
+      <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+      <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite">
+        <div class="ps-lataus status-banner__palkki" aria-hidden="true"></div>
+        <p id="status-text" class="status-banner__text">Haetaan vastausta…</p>
+      </div>
+
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <label class="chat-form__otsikko" for="chat-input">Kysymys</label>
+        <textarea
+          id="chat-input"
+          class="ps-tekstialue chat-input"
+          rows="3"
+          maxlength="2000"
+          placeholder="Esim. Kuka päättää ikkunaremontista, hallitus vai yhtiökokous?"
+          required
+        ></textarea>
+        <div class="chat-form__rivi">
+          <p class="ps-pieni chat-form__vihje">Enter lähettää, Shift + Enter tekee rivinvaihdon.</p>
+          <button type="submit" id="send-btn" class="ps-nappi ps-nappi--ensisijainen">Lähetä kysymys</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="alatunniste">
+    <div class="ps-kehys">
+      <p>Vastaukset perustuvat oppaisiin ja Finlexin avoimeen dataan. Botti ei anna oikeudellista neuvontaa.</p>
+      <p>Botti ei tallenna kysymyksiäsi. Vain jos itse lähetät palautteen (Huono vastaus), kysymys ja vastaus säilytetään ilman tunnistetietoja 30 vuorokautta botin kehittämiseksi.</p>
+    </div>
+  </footer>
+
+  <script src="/app.js?v=3" defer></script>
+</body>
+</html>

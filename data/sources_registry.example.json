@@ -1,0 +1,20 @@
+{
+  "_comment": "Avain = PDF-tiedostonimi data/sources/-kansiossa (sama kuin ingest käyttää).",
+  "_linkable_comment": "linkable: false = lähde indeksoidaan RAG:iin, mutta UI:hin ei tule linkkiä (esim. sisäinen tai kirjautumisen takainen materiaali).",
+  "_url_comment": "Ilman url-kenttää tai linkable: false -asetuksella linkkiä ei näytetä, vaikka PDF olisi data/sources/-kansiossa.",
+  "esimerkki_avoin_lahde.pdf": {
+    "title": "Julkinen opas",
+    "url": "https://julkaisija.fi/polku/oppas.pdf"
+  },
+  "esimerkki_sisainen_lahde.pdf": {
+    "title": "Sisäinen hallitusohje",
+    "linkable": false,
+    "note": "Vain RAG-käyttöön — ei julkista linkkiä"
+  },
+  "esimerkki_kirjautumisen_takana.pdf": {
+    "title": "Kiinteistokirjasto-opas",
+    "url": "https://esimerkki.fi/kirjautuminen-vaaditaan",
+    "linkable": false,
+    "note": "URL vain muistiin; linkkiä ei näytetä käyttäjälle"
+  }
+}

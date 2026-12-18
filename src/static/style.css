@@ -1,0 +1,157 @@
+/* Hallitusbotti – sivukohtainen asettelu.
+   Värit, fontit, napit, kentät ja yläpalkki tulevat perustyylistä (/perustyyli/perustyyli.css),
+   osio "tekoaly" (taivaansininen korostus). Tässä vain chatin asettelu ja app.js:n luomat osat.
+   CSP: style-src 'self', joten ei style-attribuutteja HTML:ssä. */
+
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+p { margin: 0 0 1em; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.hidden { display: none !important; }
+.ohita { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--korostus); color: var(--tussi); padding: 12px 16px; font-family: var(--font-otsikko); }
+.ohita:focus { left: 16px; top: 16px; }
+.ps-ylapalkki-sisus { justify-content: space-between; }
+
+/* ---------- Runko ---------- */
+.app { flex: 1; max-width: 960px; padding: 40px 0 48px; }
+
+/* Kansi: tumma piirustuspinta, ruudukko ja mittanauha alareunassa */
+.kansi {
+  position: relative; color: var(--paperi);
+  background:
+    linear-gradient(rgba(156,195,228,.09) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, rgba(156,195,228,.09) 1px, transparent 1px) 0 0 / 24px 100%,
+    var(--tussi);
+}
+.kansi-sisus { max-width: 960px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 5vw, 64px); align-items: end; padding: clamp(40px, 6vw, 72px) 0 clamp(36px, 5vw, 56px); }
+.kansi .ps-h1 { color: var(--paperi); font-size: clamp(34px, 4.2vw, 56px); margin-bottom: 20px; }
+.kansi .ps-johdanto { color: var(--viiva); max-width: 44ch; margin: 0; }
+.aineisto { color: var(--tussi); margin: 0; width: 100%; grid-template-columns: 1fr; box-shadow: 6px 6px 0 var(--korostus); }
+.kansi-nauha {
+  height: 16px; background:
+    repeating-linear-gradient(90deg, var(--tussi) 0 1px, transparent 1px 12px) 0 0 / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, var(--tussi) 0 1px, transparent 1px 60px) 0 0 / 100% 11px no-repeat,
+    var(--korostus);
+  border-bottom: 1px solid var(--korostus-tumma);
+}
+
+/* Esimerkkikysymykset */
+.esimerkit { margin-bottom: 32px; }
+.esimerkki {
+  min-height: 44px; padding: 10px 16px; cursor: pointer; text-align: left;
+  font: 500 15px/1.3 var(--font-otsikko); color: var(--tussi);
+  background: var(--valkoinen); border: var(--viiva-tussi) solid var(--tussi); border-radius: var(--kulma-1);
+  transition: background-color .15s, border-color .15s;
+}
+.esimerkki:hover { background: var(--korostus); border-color: var(--korostus-tumma); }
+
+/* ---------- Viestit: tumma keskustelupinta ---------- */
+.chat-messages {
+  display: grid; gap: 24px; margin-bottom: 24px; padding: clamp(18px, 3vw, 28px);
+  color: var(--paperi);
+  background:
+    linear-gradient(rgba(156,195,228,.07) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, rgba(156,195,228,.07) 1px, transparent 1px) 0 0 / 24px 100%,
+    var(--tussi-2);
+  border: 1px solid rgba(180,192,198,.4);
+  box-shadow: 0 0 0 6px var(--tussi);
+}
+.chat-messages:empty { display: none; }
+.message { display: grid; gap: 10px; min-width: 0; }
+
+/* Kysymys: paperinvärinen kupla oikealla */
+.message--user { justify-items: end; }
+.message--user .message-bubble {
+  max-width: 85%; padding: 12px 16px;
+  background: var(--paperi); color: var(--tussi);
+  border-radius: var(--kulma-puhe) var(--kulma-puhe) var(--kulma-1) var(--kulma-puhe);
+  font: 500 16px/1.45 var(--font-otsikko); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+/* Vastaus: vaalea teksti tummalla, korostusvärinen pystyviiva */
+.message--assistant .message-bubble,
+.message--unknown .message-bubble,
+.message--error .message-bubble { border-left: 2px solid var(--korostus); padding: 2px 0 2px 18px; overflow-wrap: anywhere; }
+.message--unknown .message-bubble { border-left-color: var(--varoitus-pohja); }
+.message--error .message-bubble { border-left-color: #f4a9a3; }
+.message--error .message-content { color: #fbe6e4; }
+.message-content { font: 400 17px/1.6 var(--font-leipa); max-width: 70ch; color: var(--paperi); }
+.message-content > :last-child { margin-bottom: 0; }
+.message-content ul { margin: 0 0 1em; padding-left: 1.2em; }
+.message-content li { margin-bottom: 6px; }
+.message-content li::marker { color: var(--korostus); }
+.message-content strong { font-weight: 650; color: #fff; }
+
+/* Lähteet: merkinnät kuten etusivun esimerkissä */
+.message-sources { margin-left: 20px; padding-top: 10px; border-top: 1px solid rgba(180,192,198,.3); }
+.message-sources__label { margin: 0 0 8px; font: 600 13px/1.2 var(--font-otsikko); color: var(--viiva); }
+.message-sources__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.message-sources__item { display: flex; align-items: baseline; gap: 10px; font: 500 15px/1.4 var(--font-otsikko); }
+.message-sources__item a { color: var(--sininen-vaalea); overflow-wrap: anywhere; }
+.message-sources__item a:hover { color: #fff; }
+.source-badge { flex: none; padding: 1px 7px; font: 600 12px/1.3 var(--font-otsikko); border: 1px solid currentColor; border-radius: var(--kulma-1); }
+.source-badge--law { color: var(--tussi); background: var(--korostus); border-color: var(--korostus); }
+.source-badge--guide { color: var(--sininen-vaalea); }
+
+/* Toiminnot (app.js luo .btn .btn-secondary) – samannäköiset kuin ps-nappi--pieni */
+.message-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 20px; }
+.chat-messages .btn { color: var(--paperi); border-color: rgba(237,240,238,.7); }
+.chat-messages .btn:hover { background: var(--paperi); color: var(--tussi); }
+.chat-messages .feedback-panel .btn { color: var(--tussi); border-color: var(--tussi); }
+.chat-messages .feedback-panel .btn:hover { background: var(--tussi); color: var(--paperi); }
+.message-actions:empty { display: none; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 36px; padding: 6px 14px;
+  font: 600 15px/1.2 var(--font-otsikko); font-stretch: 105%;
+  color: var(--tussi); background: transparent;
+  border: var(--viiva-tussi) solid var(--tussi); border-radius: var(--kulma-1); cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.btn:hover { background: var(--tussi); color: var(--paperi); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+@media (pointer: coarse) { .btn { min-height: 44px; padding-inline: 16px; } }
+
+/* Palautepaneeli */
+.feedback-panel { display: grid; gap: 10px; margin-left: 20px; padding: 16px; color: var(--tussi); background: var(--paperi); border: var(--viiva-tussi) solid var(--tussi); box-shadow: 5px 5px 0 var(--korostus); }
+.feedback-panel__note { margin: 0; font: 400 14px/1.5 var(--font-otsikko); color: var(--tussi-2); }
+.feedback-panel__comment {
+  width: 100%; min-height: 72px; padding: 10px 12px; resize: vertical;
+  font: 400 16px/1.4 var(--font-otsikko); color: var(--tussi);
+  background: var(--valkoinen); border: var(--viiva-tussi) solid var(--tussi); border-radius: var(--kulma-1);
+}
+.feedback-panel__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Tila: korostusvärinen skannaus kulkee palkin yli, kun vastausta haetaan */
+.status-banner { display: grid; gap: 8px; margin-bottom: 24px; }
+.status-banner__text { margin: 0; font: 500 15px/1.3 var(--font-otsikko); color: var(--betoni); }
+
+/* ---------- Kysymyslomake ---------- */
+.chat-form { display: grid; gap: 8px; padding: 20px; background: var(--paperi-2); border: var(--viiva-tussi) solid var(--tussi); }
+.chat-form__otsikko { font: 600 15px/1.3 var(--font-otsikko); }
+.chat-input { min-height: 96px; font-size: 16px; }
+.chat-input:disabled { opacity: .6; }
+.chat-form__rivi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.chat-form__vihje { margin: 0; font-size: 14px; }
+
+/* ---------- Alatunniste ---------- */
+.alatunniste { border-top: 1px solid var(--viiva); padding: 24px 0 40px; font: 400 14px/1.5 var(--font-otsikko); color: var(--betoni); }
+.alatunniste p { max-width: 72ch; margin: 0 0 8px; }
+
+/* ---------- Puhelin (760 / 420) ---------- */
+@media (max-width: 760px) {
+  .app { padding-top: 24px; }
+  .kansi-sisus { grid-template-columns: minmax(0, 1fr); }
+  .aineisto { box-shadow: 4px 4px 0 var(--korostus); }
+  .chat-form { padding: 16px; }
+  .chat-form__vihje { display: none; }
+  .chat-form__rivi .ps-nappi { width: 100%; }
+}
+@media (max-width: 420px) {
+  .ps-ylapalkki .ps-nappi { display: none; }
+  .esimerkki { width: 100%; }
+  .message--user .message-bubble { max-width: 100%; }
+  .message-sources, .message-actions, .feedback-panel { margin-left: 0; }
+}
+.alatunniste .ps-kehys { max-width: 960px; }
+.ps-ylapalkki .ps-kehys { max-width: 960px; }
