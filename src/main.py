@@ -95,6 +95,14 @@ async def robots_txt() -> str:
     return "User-agent: *\nDisallow: /\n"
 
 
+@app.get("/aineisto")
+async def aineisto() -> dict[str, Any]:
+    """Etusivun aineistoruutu: julkisten oppaiden nimet ja sisäisten lukumäärä (ei nimiä)."""
+    files = vector_store.guide_source_files()
+    public = [source_registry.resolve(f)[0] for f in files if not source_registry.is_internal(f)]
+    return {"oppaat": public, "sisaisia": len(files) - len(public)}
+
+
 async def stream_unknown() -> AsyncIterator[str]:
     yield sse_event("status")
     yield sse_event("unknown", content=UNKNOWN_ANSWER)

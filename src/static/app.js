@@ -400,4 +400,27 @@
       input.focus();
     }
   }
+  // Etusivun aineistoruutu: mitä oppaita botin indeksissä on (sisäisistä vain lukumäärä).
+  const oppaatEl = document.getElementById("aineisto-oppaat");
+  if (oppaatEl) {
+    fetch("/aineisto")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) oppaatEl.textContent = aineistoTeksti(d);
+      })
+      .catch(() => {});
+  }
+
+  function aineistoTeksti(d) {
+    const oppaat = Array.isArray(d.oppaat) ? d.oppaat : [];
+    const sisaisia = Number(d.sisaisia) || 0;
+    const osat = [];
+    if (oppaat.length) {
+      osat.push(oppaat[0] + (oppaat.length > 1 ? ` ja ${oppaat.length - 1} muuta` : ""));
+    }
+    if (sisaisia) {
+      osat.push(`${sisaisia} ${sisaisia === 1 ? "oma aineisto" : "omaa aineistoa"}`);
+    }
+    return osat.length ? osat.join(", ") : "Ei oppaita, vain laki";
+  }
 })();

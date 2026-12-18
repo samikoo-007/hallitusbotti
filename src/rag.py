@@ -50,6 +50,12 @@ class VectorStore:
         # Normalisoidaan kerran latauksessa (ei joka kysymyksellä).
         self._normalized = self._embeddings / (np.linalg.norm(self._embeddings, axis=1, keepdims=True) + 1e-12)
 
+    def guide_source_files(self) -> list[str]:
+        """Indeksin oppaiden ja omien aineistojen (ei lain) tiedostonimet."""
+        return sorted(
+            {c.get("source_file", "") for c in self._chunks if c.get("source_type", "guide") != "law"} - {""}
+        )
+
     async def embed_query(self, client: httpx.AsyncClient, query: str) -> np.ndarray:
         response = await client.post(
             f"{self.settings.ollama_base_url}/api/embed",
