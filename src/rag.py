@@ -63,6 +63,11 @@ class VectorStore:
                 "model": self.settings.embedding_model,
                 "input": query,
                 "keep_alive": self.settings.ollama_keep_alive,
+                **(
+                    {"options": {"num_gpu": self.settings.ollama_num_gpu}}
+                    if self.settings.ollama_num_gpu is not None
+                    else {}
+                ),
             },
             timeout=self.settings.ollama_timeout_seconds,
         )

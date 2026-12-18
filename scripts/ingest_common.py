@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import shutil
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -81,15 +82,44 @@ def validate_chunks(chunks: list[dict], schema: dict) -> None:
         jsonschema.validate(instance=chunk, schema=schema)
 
 
+EMBED_RETRY_DELAYS_SECONDS = (5, 15, 45)
+_sleep = time.sleep
+
+
+def ollama_options() -> dict:
+    """Ollaman pyyntökohtaiset asetukset .envistä. OLLAMA_NUM_GPU=0 laskee prosessorilla."""
+    raw = os.environ.get("OLLAMA_NUM_GPU", "").strip()
+    return {"num_gpu": int(raw)} if raw else {}
+
+
+def _post_embed(client: httpx.Client, url: str, body: dict, index: int) -> httpx.Response:
+    """Upotuspyyntö uudelleenyrityksillä: yksittäinen Ollaman häiriö ei kaada koko ajoa."""
+    for attempt, delay in enumerate((*EMBED_RETRY_DELAYS_SECONDS, None), start=1):
+        try:
+            response = client.post(url, json=body, timeout=120.0)
+            if response.status_code < 500:
+                response.raise_for_status()
+                return response
+            error: Exception = httpx.HTTPStatusError(
+                f"Ollama {response.status_code}", request=response.request, response=response
+            )
+        except httpx.TransportError as exc:
+            error = exc
+        if delay is None:
+            raise error
+        logging.warning("Embedding chunk %s failed (%s), retry %s in %ss", index, error, attempt, delay)
+        _sleep(delay)
+    raise RuntimeError("unreachable")
+
+
 def embed_texts(client: httpx.Client, base_url: str, model: str, texts: list[str]) -> np.ndarray:
     vectors: list[list[float]] = []
+    options = ollama_options()
     for index, text in enumerate(texts, start=1):
-        response = client.post(
-            f"{base_url}/api/embed",
-            json={"model": model, "input": text},
-            timeout=120.0,
-        )
-        response.raise_for_status()
+        body: dict = {"model": model, "input": text}
+        if options:
+            body["options"] = options
+        response = _post_embed(client, f"{base_url}/api/embed", body, index)
         payload = response.json()
         embedding = payload.get("embeddings") or payload.get("embedding")
         if isinstance(embedding, list) and embedding and isinstance(embedding[0], list):

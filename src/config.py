@@ -55,6 +55,7 @@ class Settings:
     ollama_timeout_seconds: float
     ollama_keep_alive: str
     ollama_think: bool | None
+    ollama_num_gpu: int | None
     static_dir: Path
     sources_registry_path: Path
     law_registry_path: Path
@@ -94,6 +95,7 @@ class Settings:
             ollama_timeout_seconds=float(os.environ.get("OLLAMA_TIMEOUT_SECONDS", "120")),
             ollama_keep_alive=os.environ.get("OLLAMA_KEEP_ALIVE", "24h"),
             ollama_think=_think_env(),
+            ollama_num_gpu=int(os.environ["OLLAMA_NUM_GPU"]) if os.environ.get("OLLAMA_NUM_GPU", "").strip() else None,
             static_dir=PROJECT_ROOT / "src" / "static",
             sources_registry_path=_path_from_env("SOURCES_REGISTRY_PATH", "data/sources_registry.json"),
             law_registry_path=_path_from_env("LAW_REGISTRY_PATH", "data/law_registry.json"),

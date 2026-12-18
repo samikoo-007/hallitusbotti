@@ -64,6 +64,10 @@ Se on pieni malli, joten vastausten tarkkuus vaihtelee. Tarkista vastaus aina l�
 Botti kytkee mallin päättelyn (thinking) oletuksena pois (`OLLAMA_THINK=0`), koska päättelevä malli
 voi muuten käyttää koko vastauskiintiön päättelyyn.
 
+Jos Ollama kaatuu tai on hidas näytönohjaimella (lokissa esim. `ErrorDeviceLost`), aseta
+`OLLAMA_NUM_GPU=0`: botin pyynnöt lasketaan silloin prosessorilla. Asetus ei vaikuta muihin samaa
+Ollamaa käyttäviin palveluihin.
+
 Vaihtoehtoisesti vastaukset voi muodostaa Cloudflare Workers AI:lla (`LLM_PROVIDER=workers_ai`,
 katso `.env.example`). Haku toimii silloinkin paikallisesti. Pilveen lähetetään vain kysymys ja
 julkisten lähteiden palat. Jos pilvimalli ei vastaa tai päiväkiintiö on täynnä, vastaus

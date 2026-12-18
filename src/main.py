@@ -147,6 +147,8 @@ async def stream_llm_response(
         "keep_alive": settings.ollama_keep_alive,
         "options": {"num_predict": settings.answer_max_tokens},
     }
+    if settings.ollama_num_gpu is not None:
+        body["options"]["num_gpu"] = settings.ollama_num_gpu
     # Päättelevät mallit (esim. gemma4) voivat muuten käyttää koko vastauskiintiön päättelyyn.
     if settings.ollama_think is not None:
         body["think"] = settings.ollama_think
