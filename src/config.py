@@ -26,6 +26,14 @@ def _path_from_env(name: str, default: str) -> Path:
     return path if path.is_absolute() else PROJECT_ROOT / path
 
 
+def _think_env() -> bool | None:
+    """OLLAMA_THINK: 0 = päättely pois (oletus), 1 = päälle, auto = jätetään mallin oletukseen."""
+    raw = os.environ.get("OLLAMA_THINK", "0").strip().lower()
+    if raw == "auto":
+        return None
+    return raw not in {"0", "false", "no", "off", ""}
+
+
 def _bool_env(name: str, default: bool) -> bool:
     raw = os.environ.get(name)
     if raw is None:
@@ -46,6 +54,7 @@ class Settings:
     max_message_chars: int
     ollama_timeout_seconds: float
     ollama_keep_alive: str
+    ollama_think: bool | None
     static_dir: Path
     sources_registry_path: Path
     law_registry_path: Path
@@ -84,6 +93,7 @@ class Settings:
             max_message_chars=int(os.environ.get("MAX_MESSAGE_CHARS", "2000")),
             ollama_timeout_seconds=float(os.environ.get("OLLAMA_TIMEOUT_SECONDS", "120")),
             ollama_keep_alive=os.environ.get("OLLAMA_KEEP_ALIVE", "24h"),
+            ollama_think=_think_env(),
             static_dir=PROJECT_ROOT / "src" / "static",
             sources_registry_path=_path_from_env("SOURCES_REGISTRY_PATH", "data/sources_registry.json"),
             law_registry_path=_path_from_env("LAW_REGISTRY_PATH", "data/law_registry.json"),

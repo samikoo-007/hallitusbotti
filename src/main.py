@@ -132,17 +132,23 @@ async def stream_llm_response(
             yield sse_event("error", content="Vastaus katkesi. Yritä hetken päästä uudelleen.")
             return
 
+    body: dict[str, Any] = {
+        "model": settings.ollama_model,
+        "messages": messages,
+        "stream": True,
+        "keep_alive": settings.ollama_keep_alive,
+        "options": {"num_predict": settings.answer_max_tokens},
+    }
+    # Päättelevät mallit (esim. gemma4) voivat muuten käyttää koko vastauskiintiön päättelyyn.
+    if settings.ollama_think is not None:
+        body["think"] = settings.ollama_think
+    got_token = False
+    done_reason = ""
     try:
         async with client.stream(
             "POST",
             f"{settings.ollama_base_url}/api/chat",
-            json={
-                "model": settings.ollama_model,
-                "messages": messages,
-                "stream": True,
-                "keep_alive": settings.ollama_keep_alive,
-                "options": {"num_predict": settings.answer_max_tokens},
-            },
+            json=body,
             timeout=settings.ollama_timeout_seconds,
         ) as response:
             response.raise_for_status()
@@ -155,13 +161,18 @@ async def stream_llm_response(
                     continue
                 token = payload.get("message", {}).get("content", "")
                 if token:
+                    got_token = True
                     yield sse_event("token", content=token)
                 if payload.get("done"):
+                    done_reason = str(payload.get("done_reason", ""))
                     break
     except httpx.HTTPError as exc:
         logger.error("Ollama chat request failed: %s", type(exc).__name__)
         yield sse_event("error", content="Palvelu ei juuri nyt vastaa. Yritä hetken päästä uudelleen.")
         return
+    if not got_token:
+        logger.warning("Ollama returned no answer text (done_reason=%s)", done_reason or "?")
+        yield sse_event("error", content="Malli ei tuottanut vastausta. Yritä hetken päästä uudelleen.")
 
 
 async def retrieve(client: httpx.AsyncClient, message: str) -> list[RetrievedChunk]:
