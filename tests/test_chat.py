@@ -11,14 +11,15 @@ from fastapi.testclient import TestClient
 import dataclasses
 
 import src.telemetry as telemetry
-from src.main import app, vector_store
+from src.main import app, source_registry, vector_store
 from src.rag import RetrievedChunk
+from testidata import lataa_vektorivarasto
 
 
 class ChatEndpointTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        vector_store.load()
+        lataa_vektorivarasto(vector_store)
 
     def setUp(self) -> None:
         self.client = TestClient(app)
@@ -118,7 +119,10 @@ class ChatEndpointTests(unittest.TestCase):
             yield 'data: {"type": "status", "content": "Muodostetaan vastausta…"}\n\n'
             yield 'data: {"type": "token", "content": "Vastaus."}\n\n'
 
-        with patch("src.main.vector_store.embed_query", new=AsyncMock(return_value=[0.0] * 768)):
+        # Testi ei saa riippua palvelimen lähdeluettelosta (data/sources_registry.json ei ole repossa).
+        registry_entry = {chunk.source_file: {"title": "Testiopas", "url": "https://esimerkki.fi/opas.pdf"}}
+        with patch.dict(source_registry._guide_entries, registry_entry), \
+                patch("src.main.vector_store.embed_query", new=AsyncMock(return_value=[0.0] * 768)):
             with patch("src.main.vector_store.search", return_value=[chunk]):
                 with patch("src.main.stream_llm_response", new=mock_stream_llm):
                     response = self.client.post("/chat", json={"message": "Kuka voi olla hallituksessa?"})

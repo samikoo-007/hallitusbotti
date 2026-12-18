@@ -16,6 +16,7 @@ import src.main as main_mod
 import src.telemetry as telemetry
 from src.main import app, vector_store
 from src.rag import RetrievedChunk
+from testidata import lataa_vektorivarasto
 
 SECRET_QUESTION = "Naapurini Virtanen asunnossa B12 ei maksa vastikkeita, mitä teen?"
 
@@ -59,7 +60,7 @@ class TelemetryTestBase(unittest.TestCase):
 class MetricsTests(TelemetryTestBase):
     @classmethod
     def setUpClass(cls) -> None:
-        vector_store.load()
+        lataa_vektorivarasto(vector_store)
 
     def test_unknown_question_records_metrics_without_text(self) -> None:
         client = TestClient(app)
